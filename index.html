@@ -70,6 +70,10 @@ td{padding:9px 4px;border-top:1px solid rgba(212,175,55,.12)}
 .ok{color:var(--em)}.no{color:#ff8b8b}
 tr.new{animation:flash 1.6s}@keyframes flash{from{background:rgba(212,175,55,.3)}}
 [hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;direction:ltr}
+.lang{display:flex;gap:6px}.lang button{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--gold2);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--gold);color:#1a1405}
+#v-home:not([hidden]){display:grid;gap:14px}.card{min-width:0}
 .two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
 .btn{font:inherit;padding:7px 16px;border-radius:9px;border:1px solid var(--line);background:linear-gradient(var(--gold),#a8862a);color:#1a1405;font-weight:700;cursor:pointer}
 .btn.g{background:transparent;color:var(--gold2)}.btn:disabled{opacity:.5;cursor:wait}
@@ -83,7 +87,7 @@ option{background:#0b1e17;color:var(--tx)}
 .bx2{aspect-ratio:1;border-radius:8px;border:2px solid var(--em);background:#123526;display:grid;place-items:center;font-size:12px;cursor:pointer}
 .bx2.w{border-color:var(--gold);background:#3a3010}.bx2.b{border-color:var(--red);background:#3d1414}.bx2.sel{outline:2px solid var(--gold2);outline-offset:2px}
 @media(max-width:1200px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}.mid{grid-template-columns:1fr}}
-@media(max-width:800px){body{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:1fr 1fr}.scene{grid-template-columns:1fr}}
+@media(max-width:800px){body{grid-template-columns:minmax(0,1fr);align-content:start}aside{padding:12px;border:0;min-width:0}.logo{margin:0}nav{display:flex;overflow-x:auto}nav a{white-space:nowrap}main{padding:12px}#v-home,#v-page{min-width:0}.bot .card,#v-page .card{overflow-x:auto}.kpis{grid-template-columns:1fr 1fr}.scene{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -97,9 +101,9 @@ option{background:#0b1e17;color:var(--tx)}
 </aside>
 
 <main>
+  <div class="top"><div class="lang"><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="ms">Melayu</button></div><div id="clock"></div></div>
   <header>
     <div><h1 id="ttl">مهرجان بريدة للتمور</h1><p>مراقبة وفحص التمور عند بوابات الدخول</p></div>
-    <div id="clock"></div>
   </header>
 
   <p class="demo">بيانات تجريبية: أرقام الشاحنات والعبوات والتقارير. الفحص بالكاميرا فعلي.</p>
@@ -122,6 +126,7 @@ option{background:#0b1e17;color:var(--tx)}
 <div id="v-page" hidden></div>
 </main>
 
+<script src="inspect.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 let trucks=[["10:24 AM","BRD-3921","سكري","6,000",1],["10:21 AM","QSM-8843","خلاص","4,500",1],["10:18 AM","BRD-2210","صفري","5,200",0],["10:15 AM","QSM-7721","برحي","3,800",1],["10:12 AM","BRD-6680","سكري","6,100",1]];
@@ -142,11 +147,11 @@ let alerts=[["خلط أصناف داخل العبوات","BRD-2210","عالية"
 trucks.push(["10:09 AM","QSM-5532","خلاص","4,100",0],["10:05 AM","BRD-4417","سكري","5,600",0],["10:01 AM","QSM-1120","برحي","3,900",1],["09:58 AM","BRD-8804","صفري","4,800",1],["09:52 AM","QSM-9031","سكري","6,200",1]);
 const gt=t=>t[1].startsWith("BRD")?"بوابة 1":"بوابة 2";
 function mk(seed,ok){let s=0;for(const ch of seed)s+=ch.charCodeAt(0);const r=()=>(s=(s*9301+49297)%233280)/233280;return Array.from({length:40},(_,i)=>{const x=r(),st=ok?(x>.93?1:0):([13,22].includes(i)?2:x>.85?1:0);return{n:i+1,row:Math.floor(i/8)+1,st,m:(13+r()*4+(st?4:0)).toFixed(1),w:(14.6+r()*.8).toFixed(1)}})}
-const rowsHtml=()=>{const q=f.q.toLowerCase();return trucks.filter(t=>(f.s=="all"||(f.s=="ok")==!!t[4])&&(t[1]+" "+t[2]).toLowerCase().includes(q)).map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]} كجم</td><td>${gt(t)}</td><td class="${t[4]?'ok':'no'}">${t[4]?'✓ مطابق':'⚠ يتطلب تحقق'}</td></tr>`).join("")||'<tr><td colspan="6">لا توجد نتائج مطابقة</td></tr>'};
+const rowsHtml=()=>{const q=f.q.toLowerCase();return trucks.filter(t=>(f.s=="all"||(f.s=="ok")==!!t[4])&&(t[1]+" "+t[2]+" "+tr(t[2])).toLowerCase().includes(q)).map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]} كجم</td><td>${gt(t)}</td><td class="${t[4]?'ok':'no'}">${t[4]?'✓ مطابق':'⚠ يتطلب تحقق'}</td></tr>`).join("")||'<tr><td colspan="6">لا توجد نتائج مطابقة</td></tr>'};
 const chip=(v,l)=>`<button class="btn ${f.s==v?'':'g'}" data-a="f" data-v="${v}">${l}</button>`;
 const roles=["مدير النظام","مفتش","عضو لجنة الجودة","مراقب إحصاء"];
 let users=[{n:"عبدالله القحطاني",r:"مدير النظام",g:"الكل",on:1},{n:"محمد العتيبي",r:"مفتش",g:"بوابة 1",on:1},{n:"سعد الشمري",r:"مفتش",g:"بوابة 2",on:1},{n:"فهد الدوسري",r:"عضو لجنة الجودة",g:"الكل",on:1},{n:"ناصر الحربي",r:"مراقب إحصاء",g:"الكل",on:0}];
-function exp(){const R=[["الوقت","رقم الشاحنة","الصنف","الكمية كجم","البوابة","النتيجة"],...trucks.map(t=>[t[0],t[1],t[2],t[3].replace(/,/g,""),gt(t),t[4]?"مطابق":"يتطلب تحقق"])];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+R.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}));a.download="raqeeb-report.csv";a.click()}
+function exp(){const R=[["الوقت","رقم الشاحنة","الصنف","الكمية كجم","البوابة","النتيجة"],...trucks.map(t=>[t[0],t[1],t[2],t[3].replace(/,/g,""),gt(t),t[4]?"مطابق":"يتطلب تحقق"])];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+R.map(r=>r.map(tr).join(",")).join("\n")],{type:"text/csv;charset=utf-8"}));a.download="raqeeb-report.csv";a.click()}
 const lastAdmin=i=>users[i].r=="مدير النظام"&&users.filter(u=>u.r=="مدير النظام"&&u.on).length<2;
 const V={
 trucks:()=>`<div class="card"><h3>الشاحنات (${trucks.length})</h3><div class="bar2"><input class="s" id="q" placeholder="ابحث برقم الشاحنة أو الصنف" value="${f.q}">${chip("all","الكل")}${chip("ok","مطابق")}${chip("no","يتطلب تحقق")}</div><table><thead><tr><th>الوقت</th><th>رقم الشاحنة</th><th>الصنف</th><th>الكمية</th><th>البوابة</th><th>النتيجة</th></tr></thead><tbody id="tb">${rowsHtml()}</tbody></table></div>`,
@@ -159,7 +164,7 @@ const mx=Math.max(...Object.values(ty)),days=[["الخميس",1010],["الجمع
 return `<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px"><div class="card kpi"><small>شاحنات في السجل</small><strong>${n}</strong></div><div class="card kpi gold"><small>مطابقة</small><strong>${ok}</strong><small>${Math.round(ok/n*100)}%</small></div><div class="card kpi warn"><small>تتطلب تحقق</small><strong>${n-ok}</strong><small>${Math.round((n-ok)/n*100)}%</small></div><div class="card kpi"><small>إجمالي الكمية</small><strong>${(kg/1000).toFixed(1)}</strong><small>طن</small></div></div>
 <div class="two" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><div class="card"><h3>الشاحنات حسب الصنف</h3>${Object.entries(ty).map(e=>bar(e[0],e[1],mx)).join("")}</div><div class="card"><h3>الشاحنات حسب البوابة</h3>${Object.entries(gg).map(e=>bar(e[0],e[1],n)).join("")}<div class="note">مؤشر التجانس العام 92% ومتوسط زمن الإجراء 50 ثانية.</div></div></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>عدد الشاحنات خلال 7 أيام</h3><button class="btn" data-a="ex">تصدير السجل CSV</button></div>${days.map(d=>bar(d[0],d[1],1300)).join("")}</div>`},
-users:()=>`<div class="two"><div class="card"><h3>المستخدمون (${users.length})</h3><table><thead><tr><th>الاسم</th><th>الدور</th><th>البوابة</th><th>الحالة</th><th></th></tr></thead><tbody>${users.map((u,i)=>`<tr><td>${u.n}</td><td>${u.r}</td><td>${u.g}</td><td class="${u.on?'ok':'no'}">${u.on?'نشط':'معطّل'}</td><td><button class="btn g" data-a="ut" data-v="${i}">${u.on?'تعطيل':'تفعيل'}</button> <button class="btn g" data-a="ud" data-v="${i}">حذف</button></td></tr>`).join("")}</tbody></table></div><div class="card"><h3>إضافة مستخدم</h3><div class="bar2" style="flex-direction:column"><input class="s" id="un" placeholder="الاسم الكامل" style="width:100%"><select class="s" id="ur" style="width:100%">${roles.map(r=>`<option>${r}</option>`).join("")}</select><button class="btn" data-a="ua">إضافة</button></div><div class="note">مدير النظام يملك كل الصلاحيات. لا يمكن حذف أو تعطيل آخر مدير.</div></div></div>`,
+users:()=>`<div class="two"><div class="card"><h3>المستخدمون (${users.length})</h3><table><thead><tr><th>الاسم</th><th>الدور</th><th>البوابة</th><th>الحالة</th><th></th></tr></thead><tbody>${users.map((u,i)=>`<tr><td>${u.n}</td><td>${u.r}</td><td>${u.g}</td><td class="${u.on?'ok':'no'}">${u.on?'نشط':'معطّل'}</td><td><button class="btn g" data-a="ut" data-v="${i}">${u.on?'تعطيل':'تفعيل'}</button> <button class="btn g" data-a="ud" data-v="${i}">حذف</button></td></tr>`).join("")}</tbody></table></div><div class="card"><h3>إضافة مستخدم</h3><div class="bar2" style="flex-direction:column"><input class="s" id="un" placeholder="الاسم الكامل" style="width:100%"><select class="s" id="ur" style="width:100%">${roles.map(r=>`<option value="${r}">${r}</option>`).join("")}</select><button class="btn" data-a="ua">إضافة</button></div><div class="note">مدير النظام يملك كل الصلاحيات. لا يمكن حذف أو تعطيل آخر مدير.</div></div></div>`,
 soon:()=>'<div class="card"><h3>قريبًا</h3><p style="color:var(--mut)">هذه الصفحة خارج نطاق النموذج الأولي الحالي.</p></div>'
 };
 function renderView(){if(!V[view])return;$("v-page").innerHTML=V[view]();}
@@ -178,7 +183,142 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a=="ud"){if(!lastAdmin(v))users.splice(v,1)}
  else if(a=="ua"){const n=$("un").value.trim();if(n)users.unshift({n,r:$("ur").value,g:"بوابة 1",on:1})}
  renderView()});
+/* ===== اللغات: النص العربي هو الأصل، ويُترجم عند العرض ===== */
+const TR={"رقيب | بوابة الرقابة الذكية":["Raqeeb | Smart Inspection Gate","Raqeeb | Gerbang Pemeriksaan Pintar"],
+"رقيب":["Raqeeb","Raqeeb"],
+"بوابة الرقابة الذكية":["Smart Inspection Gate","Gerbang Pemeriksaan Pintar"],
+"الصفحة الرئيسية":["Home","Laman utama"],
+"إدارة الدخول":["Entry control","Kawalan masuk"],
+"الفحص الذكي":["Smart inspection","Pemeriksaan pintar"],
+"الشاحنات":["Trucks","Lori"],
+"العبوات":["Packages","Bungkusan"],
+"الجودة والغش":["Quality and fraud","Kualiti dan penipuan"],
+"التقارير والإحصاءات":["Reports and statistics","Laporan dan statistik"],
+"التنبيهات":["Alerts","Amaran"],
+"المستخدمون":["Users","Pengguna"],
+"بوابة الإشارة":["Signal gate","Gerbang isyarat"],
+"مهرجان بريدة للتمور":["Buraydah Dates Festival","Festival Kurma Buraydah"],
+"مراقبة وفحص التمور عند بوابات الدخول":["Monitoring and inspecting dates at the entry gates","Pemantauan dan pemeriksaan kurma di gerbang masuk"],
+"بيانات تجريبية: أرقام الشاحنات والعبوات والتقارير. الفحص بالكاميرا فعلي.":["Demo data: truck, package and report figures. The camera inspection is real.","Data demo: angka lori, bungkusan dan laporan. Pemeriksaan kamera adalah sebenar."],
+"عدد الشاحنات اليوم":["Trucks today","Lori hari ini"],
+"عدد العبوات المفحوصة":["Packages inspected","Bungkusan diperiksa"],
+"مطابق ميدانيًا":["Passed on site","Lulus di lapangan"],
+"يتطلب تحقق اللجنة":["Needs committee check","Perlu semakan jawatankuasa"],
+"متوسط زمن الإجراء":["Average processing time","Purata masa proses"],
+"50 ثانية":["50 sec","50 saat"],
+"عبوة":["packages","bungkusan"],
+"أحدث الشاحنات":["Latest trucks","Lori terkini"],
+"الوقت":["Time","Masa"],
+"رقم الشاحنة":["Truck no.","No. lori"],
+"الصنف":["Type","Jenis"],
+"الكمية":["Quantity","Kuantiti"],
+"الكمية كجم":["Quantity kg","Kuantiti kg"],
+"النتيجة":["Result","Keputusan"],
+"البوابة":["Gate","Gerbang"],
+"مطابق":["Passed","Lulus"],
+"يتطلب تحقق":["Needs check","Perlu semakan"],
+"سكري":["Sukkari","Sukkari"],
+"خلاص":["Khalas","Khalas"],
+"صفري":["Sufri","Sufri"],
+"برحي":["Barhi","Barhi"],
+"كجم":["kg","kg"],
+"طن":["tons","tan"],
+"بوابة 1":["Gate 1","Gerbang 1"],
+"بوابة 2":["Gate 2","Gerbang 2"],
+"بوابة 1 - القصيم":["Gate 1 - Qassim","Gerbang 1 - Qassim"],
+"بوابة 2 - الشمال":["Gate 2 - North","Gerbang 2 - Utara"],
+"بوابة 3 - الجنوب":["Gate 3 - South","Gerbang 3 - Selatan"],
+"قريبًا":["Coming soon","Akan datang"],
+"هذه الصفحة خارج نطاق النموذج الأولي الحالي.":["This page is outside the current prototype.","Halaman ini di luar skop prototaip semasa."],
+"خلط أصناف داخل العبوات":["Mixed types inside packages","Jenis bercampur dalam bungkusan"],
+"رطوبة مرتفعة (21%)":["High moisture (21%)","Kelembapan tinggi (21%)"],
+"الطبقة السفلية تختلف عن العلوية":["Bottom layer differs from the top","Lapisan bawah berbeza daripada atas"],
+"إحالة للجنة قبل الدخول":["Sent to committee before entry","Dirujuk kepada jawatankuasa sebelum masuk"],
+"أولوية عالية":["high priority","keutamaan tinggi"],
+"أولوية متوسطة":["medium priority","keutamaan sederhana"],
+"لا توجد نتائج مطابقة":["No matching results","Tiada hasil sepadan"],
+"مدير النظام":["System admin","Pentadbir sistem"],
+"مفتش":["Inspector","Pemeriksa"],
+"عضو لجنة الجودة":["Quality committee member","Ahli jawatankuasa kualiti"],
+"مراقب إحصاء":["Statistics monitor","Pemantau statistik"],
+"الكل":["All","Semua"],
+"عبدالله القحطاني":["Abdullah Al-Qahtani","Abdullah Al-Qahtani"],
+"محمد العتيبي":["Mohammed Al-Otaibi","Mohammed Al-Otaibi"],
+"سعد الشمري":["Saad Al-Shammari","Saad Al-Shammari"],
+"فهد الدوسري":["Fahad Al-Dosari","Fahad Al-Dosari"],
+"ناصر الحربي":["Nasser Al-Harbi","Nasser Al-Harbi"],
+"ابحث برقم الشاحنة أو الصنف":["Search by truck number or type","Cari nombor lori atau jenis"],
+"البوابات":["Gates","Gerbang"],
+"الطابور":["Queue","Barisan"],
+"إغلاق":["Close","Tutup"],
+"فتح":["Open","Buka"],
+"بانتظار قرار الدخول":["Waiting for entry decision","Menunggu keputusan masuk"],
+"سماح":["Allow","Benarkan"],
+"للجنة":["To committee","Ke jawatankuasa"],
+"لا توجد شاحنات بالانتظار":["No trucks waiting","Tiada lori menunggu"],
+"عبوات الشاحنة":["Packages of truck","Bungkusan lori"],
+"أخضر سليمة، ذهبي تحتاج مراجعة، أحمر مشتبه بها.":["Green is sound, gold needs review, red is suspect.","Hijau baik, emas perlu semakan, merah disyaki."],
+"تفاصيل العبوة":["Package","Butiran bungkusan"],
+"الحالة":["Status","Status"],
+"سليمة":["Sound","Baik"],
+"تحتاج مراجعة":["Needs review","Perlu semakan"],
+"مشتبه بها":["Suspect","Disyaki"],
+"الصف":["Row","Baris"],
+"الوزن":["Weight","Berat"],
+"الرطوبة":["Moisture","Kelembapan"],
+"تنبيهات مفتوحة":["Open alerts","Amaran terbuka"],
+"تم التحقق منها":["Verified","Telah disahkan"],
+"نسبة الاشتباه اليوم":["Suspect rate today","Kadar syak hari ini"],
+"تنبيهات الجودة والغش":["Quality and fraud alerts","Amaran kualiti dan penipuan"],
+"تم التحقق":["Verified","Disahkan"],
+"الخميس":["Thursday","Khamis"],
+"الجمعة":["Friday","Jumaat"],
+"السبت":["Saturday","Sabtu"],
+"الأحد":["Sunday","Ahad"],
+"الاثنين":["Monday","Isnin"],
+"الثلاثاء":["Tuesday","Selasa"],
+"الأربعاء":["Wednesday","Rabu"],
+"شاحنات في السجل":["Trucks on record","Lori dalam rekod"],
+"مطابقة":["Passed","Lulus"],
+"تتطلب تحقق":["Need check","Perlu semakan"],
+"إجمالي الكمية":["Total quantity","Jumlah kuantiti"],
+"الشاحنات حسب الصنف":["Trucks by type","Lori mengikut jenis"],
+"الشاحنات حسب البوابة":["Trucks by gate","Lori mengikut gerbang"],
+"مؤشر التجانس العام 92% ومتوسط زمن الإجراء 50 ثانية.":["Overall uniformity is 92% and average processing time is 50 seconds.","Keseragaman keseluruhan 92% dan purata masa proses 50 saat."],
+"عدد الشاحنات خلال 7 أيام":["Trucks over 7 days","Lori dalam 7 hari"],
+"تصدير السجل CSV":["Export CSV","Eksport CSV"],
+"الاسم":["Name","Nama"],
+"الدور":["Role","Peranan"],
+"نشط":["Active","Aktif"],
+"معطّل":["Disabled","Dinyahaktif"],
+"تعطيل":["Disable","Nyahaktif"],
+"تفعيل":["Enable","Aktifkan"],
+"حذف":["Delete","Padam"],
+"إضافة مستخدم":["Add user","Tambah pengguna"],
+"الاسم الكامل":["Full name","Nama penuh"],
+"إضافة":["Add","Tambah"],
+"مدير النظام يملك كل الصلاحيات. لا يمكن حذف أو تعطيل آخر مدير.":["A system admin has full access. The last admin cannot be deleted or disabled.","Pentadbir sistem mempunyai akses penuh. Pentadbir terakhir tidak boleh dipadam atau dinyahaktifkan."]};
+let lang="ar";try{if(["en","ms"].includes(localStorage.lang))lang=localStorage.lang}catch{}
+const trRe=new RegExp("(?<![\\u0600-\\u06FF])(?:"+Object.keys(TR).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\u0600-\\u06FF])","g");
+const tr=x=>lang=="ar"?x:x.replace(trRe,k=>TR[k][lang=="en"?0:1]);
+const orig=new WeakMap();
+function trNode(root){
+ if(root.nodeType==3?root.parentElement?.closest("#inspect,.lang,#clock"):root.closest?.("#inspect,.lang,#clock"))return;
+ const w=document.createTreeWalker(root,5);
+ for(let n=root;n;n=w.nextNode()){
+  if(n.nodeType==1){if(n.placeholder){if(!orig.has(n))orig.set(n,n.placeholder);n.placeholder=tr(orig.get(n))}continue}
+  if(n.nodeType!=3||n.parentElement.closest("#inspect,.lang,#clock,script,style"))continue;
+  if(!orig.has(n))orig.set(n,n.nodeValue);
+  n.nodeValue=tr(orig.get(n));
+ }
+}
+function setLang(l){lang=l;try{localStorage.lang=l}catch{}
+ document.documentElement.lang=l;document.documentElement.dir=l=="ar"?"rtl":"ltr";
+ document.title=tr("رقيب | بوابة الرقابة الذكية");trNode(document.body);Inspect.setLang(l);
+ document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==l))}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.isConnected)trNode(n)}))).observe(document.body,{childList:true,subtree:true});
+document.querySelector(".lang").onclick=e=>{if(e.target.dataset.l)setLang(e.target.dataset.l)};
+setLang(lang);
 </script>
-<script src="inspect.js"></script>
 </body>
 </html>
