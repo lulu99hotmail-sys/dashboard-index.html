@@ -1,0 +1,4 @@
+data.json
+data.tmp
+venv/
+__pycache__/

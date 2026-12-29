@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رقيب</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050f0b;--p1:#0b1e17;--p2:#102a20;--line:rgba(212,175,55,.28);--gold:#d4af37;--gold2:#f2dc94;--em:#2fd37a;--red:#ff8b8b;--tx:#f5eedb;--mut:#a9b8ac}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#12382a 0,var(--bg) 60%);color:var(--tx);min-height:100vh;padding:18px}
+main{max-width:1000px;margin:auto;display:grid;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 32px "Reem Kufi",Tajawal,serif;color:var(--gold2)}
+header p,.mut{color:var(--mut);font-size:14px;line-height:1.6}
+.card{background:linear-gradient(160deg,var(--p2),var(--p1));border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+h2{font-size:17px;color:var(--gold2);margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button,input{font:inherit;min-height:44px;border-radius:9px;border:1px solid var(--line);padding:8px 16px}
+button{background:linear-gradient(var(--gold),#a8862a);color:#1a1405;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.lang{display:flex;gap:6px}.lang button{background:none;color:var(--gold2)}
+.lang button[aria-pressed=true]{background:var(--gold);color:#1a1405}
+input{background:#07140f;color:var(--tx);flex:1;min-width:0}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+#status{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+#status::before{content:"";width:12px;height:12px;border-radius:50%;background:currentColor;flex:none}
+.good{color:var(--em)}.busy{color:var(--gold2)}.bad{color:var(--red)}
+.big{font-size:60px;font-weight:800;line-height:1.1;color:var(--gold2)}.big small{font-size:20px}
+#type{font-size:22px;font-weight:700;margin:4px 0 8px}
+.teach{display:flex;gap:8px;margin-top:14px}
+.bar{height:10px;border-radius:9px;background:#0a1712;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.lbl{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{color:var(--mut);font-weight:500;text-align:start;padding:6px 4px}
+td{padding:10px 4px;border-top:1px solid rgba(212,175,55,.15)}
+#ai{white-space:pre-wrap;line-height:1.8;margin-top:12px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1 data-t="name"></h1><p data-t="sub"></p></div>
+  <div class="lang"><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="ms">Melayu</button></div>
+</header>
+<div class="card"><div id="status" role="status"></div><p class="mut" id="hint"></p></div>
+<section class="card" id="inspect"></section>
+<div class="two">
+  <section class="card"><h2 data-t="last"></h2>
+    <div class="big"><bdi id="loss">–</bdi> <small>dB</small></div>
+    <div id="type"></div><p class="mut" data-t="meaning"></p>
+    <form class="teach" id="teach"><input id="tname" maxlength="40" required><button data-t="save"></button></form>
+    <p class="mut" id="tmsg" role="status"></p>
+  </section>
+  <section class="card"><h2 data-t="ai"></h2>
+    <button id="ask" data-t="ask"></button><p id="ai" role="status"></p>
+  </section>
+</div>
+<div class="two">
+  <section class="card"><h2 data-t="types"></h2><div id="types"></div></section>
+  <section class="card"><h2 data-t="log"></h2>
+    <table><thead><tr><th data-t="time"></th><th data-t="reading"></th><th data-t="kind"></th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+</div>
+</main>
+<script src="inspect.js"></script>
+<script>
+const T={
+ar:{name:"رقيب",sub:"بوابة فحص التمور داخل الكراتين",last:"آخر قراءة",meaning:"مقدار ضعف الإشارة بعد مرورها في الكراتين. يزيد مع الرطوبة والكثافة، وليس نسبة رطوبة.",save:"احفظ كصنف",tname:"اسم الصنف، مثل: سكري",ai:"شرح الذكاء الاصطناعي",ask:"اشرح آخر قراءة",types:"الأصناف المحفوظة",log:"السجل",time:"الوقت",reading:"القراءة",kind:"الصنف",unknown:"صنف غير معروف",maybe:"غير مؤكد",none:"لا توجد قراءات بعد",notypes:"مرّر صنفًا معروفًا ثم احفظ اسمه هنا للمقارنة.",saved:"تم الحفظ",fail:"لم يتم الحفظ. تأكد من تشغيل الجهاز وحاول مرة أخرى.",wait:"جارٍ التحليل…",nokey:"مفتاح الذكاء الاصطناعي غير مضاف على الجهاز.",empty:"مرّر كرتونًا أولًا.",aierr:"تعذر الوصول للذكاء الاصطناعي. تأكد من الإنترنت والمفتاح.",
+s:{offline:["الجهاز غير متصل","وصّل المستقبل بكيبل USB في الـRaspberry Pi."],sensor:["حساس المسافة لا يعمل","راجع أسلاك VL53L0X ثم أعد تشغيل المستقبل."],nosignal:["لا توجد إشارة من المرسل","تأكد من كهرباء المرسل وتركيب الهوائي."],zeroing:["جارٍ ضبط البوابة وهي فارغة","اترك البوابة فارغة لحظات."],ready:["جاهز","أدخل الكراتين في البوابة."],measuring:["جارٍ القياس","ثبّت الكراتين ثانيتين ونصفًا."],done:["تم القياس","أخرج الكراتين قبل العينة التالية."],fast:["لم تكتمل القراءة","أخرج الكراتين، انتظر لحظات، ثم أدخلها وثبّتها."]}},
+en:{name:"Raqeeb",sub:"Date inspection gate, through the carton",last:"Latest reading",meaning:"How much the signal weakened through the cartons. It rises with moisture and density. It is not a moisture percentage.",save:"Save as type",tname:"Type name, e.g. Sukkari",ai:"AI explanation",ask:"Explain latest reading",types:"Saved types",log:"History",time:"Time",reading:"Reading",kind:"Type",unknown:"Unknown type",maybe:"unsure",none:"No readings yet",notypes:"Pass a type you know, then save its name here to compare.",saved:"Saved",fail:"Not saved. Check that the device is on and try again.",wait:"Analysing…",nokey:"The AI key has not been added to the device.",empty:"Pass a carton first.",aierr:"Could not reach the AI. Check the internet connection and the key.",
+s:{offline:["Device not connected","Plug the receiver into the Raspberry Pi by USB."],sensor:["Distance sensor not working","Check the VL53L0X wires, then restart the receiver."],nosignal:["No signal from the sender","Check the sender's power and antenna."],zeroing:["Zeroing the empty gate","Leave the gate empty for a moment."],ready:["Ready","Put the cartons in the gate."],measuring:["Measuring","Hold the cartons still for two and a half seconds."],done:["Measured","Take the cartons out before the next sample."],fast:["Reading not completed","Take the cartons out, wait a moment, then put them in and hold still."]}},
+ms:{name:"Raqeeb",sub:"Gerbang pemeriksaan kurma dalam kotak",last:"Bacaan terkini",meaning:"Kadar isyarat menjadi lemah selepas melalui kotak. Ia meningkat dengan kelembapan dan ketumpatan. Ini bukan peratusan kelembapan.",save:"Simpan jenis",tname:"Nama jenis, cth. Sukkari",ai:"Penerangan AI",ask:"Terangkan bacaan terkini",types:"Jenis yang disimpan",log:"Sejarah",time:"Masa",reading:"Bacaan",kind:"Jenis",unknown:"Jenis tidak dikenali",maybe:"tidak pasti",none:"Belum ada bacaan",notypes:"Lalukan jenis yang diketahui, kemudian simpan namanya di sini untuk perbandingan.",saved:"Disimpan",fail:"Tidak disimpan. Pastikan peranti dihidupkan dan cuba lagi.",wait:"Sedang menganalisis…",nokey:"Kunci AI belum ditambah pada peranti.",empty:"Lalukan kotak dahulu.",aierr:"AI tidak dapat dihubungi. Semak sambungan internet dan kunci.",
+s:{offline:["Peranti tidak disambungkan","Sambungkan penerima ke Raspberry Pi melalui USB."],sensor:["Penderia jarak tidak berfungsi","Semak wayar VL53L0X, kemudian mulakan semula penerima."],nosignal:["Tiada isyarat daripada pemancar","Semak kuasa dan antena pemancar."],zeroing:["Menetapkan sifar gerbang kosong","Biarkan gerbang kosong seketika."],ready:["Sedia","Masukkan kotak ke dalam gerbang."],measuring:["Sedang mengukur","Pegang kotak supaya tidak bergerak selama dua setengah saat."],done:["Selesai diukur","Keluarkan kotak sebelum sampel seterusnya."],fast:["Bacaan tidak lengkap","Keluarkan kotak, tunggu seketika, kemudian masukkan semula tanpa bergerak."]}}
+};
+const $=i=>document.getElementById(i);
+let lang="ar",state={status:"offline",readings:[],types:[]};
+try{lang=T[localStorage.lang]?localStorage.lang:"ar"}catch{}
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+const num=n=>{const e=el("bdi",n);e.dir="ltr";return e};
+const kind=r=>r.type?r.type+(r.sure?"":` (${T[lang].maybe})`):T[lang].unknown;
+function draw(){
+  const t=T[lang],s=t.s[state.status],r=state.readings[0];
+  $("status").className=state.status=="ready"||state.status=="done"?"good":state.status=="measuring"||state.status=="zeroing"?"busy":"bad";
+  if($("status").textContent!=s[0])$("status").textContent=s[0];
+  $("hint").textContent=s[1];
+  $("loss").textContent=r?r.loss:"–";
+  $("type").textContent=r?kind(r):t.none;
+  $("teach").hidden=!r;$("teach").style.display=r?"":"none";
+  $("rows").replaceChildren(...state.readings.slice(0,8).map(x=>{const tr=document.createElement("tr"),d=el("td",""),l=el("td","");d.append(num(new Date(x.time*1000).toLocaleTimeString("en-GB")));l.append(num(x.loss+" dB"));tr.append(d,l,el("td",kind(x)));return tr}));
+  const mx=Math.max(1,...state.types.map(x=>x.loss));
+  $("types").replaceChildren(...state.types.flatMap(x=>{const a=el("div","");a.className="lbl";a.append(el("span",`${x.name} (${x.n})`),num(x.loss+" dB"));const b=el("div","");b.className="bar";const i=document.createElement("i");i.style.width=Math.max(0,x.loss/mx*100)+"%";b.append(i);return[a,b]}));
+  if(!state.types.length){const p=el("p",t.notypes);p.className="mut";$("types").append(p)}
+}
+function setLang(l){lang=l;try{localStorage.lang=l}catch{}
+  document.documentElement.lang=l;document.documentElement.dir=l=="ar"?"rtl":"ltr";document.title=T[l].name;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[l][e.dataset.t]);
+  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==l));
+  $("tname").placeholder=T[l].tname;$("tname").setAttribute("aria-label",T[l].tname);$("ai").textContent=$("tmsg").textContent="";Inspect.setLang(l);draw()}
+document.querySelector(".lang").onclick=e=>{if(e.target.dataset.l)setLang(e.target.dataset.l)};
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+$("teach").onsubmit=async e=>{e.preventDefault();let ok=false;
+  try{ok=(await post("api/teach",{id:state.readings[0].id,name:$("tname").value})).ok}catch{}
+  $("tmsg").textContent=T[lang][ok?"saved":"fail"];if(ok)$("tname").value="";load()};
+$("ask").onclick=async()=>{const l=lang;$("ask").disabled=true;$("ai").textContent=T[l].wait;let out;
+  try{const j=await(await post("api/explain",{lang:l})).json();out=j.text||T[l][{nokey:"nokey",empty:"empty"}[j.error]||"aierr"]}catch{out=T[l].aierr}
+  if(l==lang)$("ai").textContent=out;$("ask").disabled=false};
+async function load(){try{state=await(await fetch("api/state")).json()}catch{state.status="offline"}draw()}
+setLang(lang);load();setInterval(load,500);
+</script>
+</body>
+</html>
